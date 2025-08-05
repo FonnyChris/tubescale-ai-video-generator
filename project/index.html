@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TubeScale - AI Video Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        .segment-card {
+            transition: all 0.2s ease;
+        }
+        .segment-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Success Banner -->
+    <div class="bg-green-500 text-white text-center py-2 px-4">
+        <div class="flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class="font-medium">🎉 Successfully Deployed! Your AI Video Generator is now live and ready to use.</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="gradient-bg text-white py-8">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center gap-3 mb-4">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                <h1 class="text-4xl font-bold">TubeScale</h1>
+            </div>
+            <p class="text-xl opacity-90">AI-Powered Video Content Generator</p>
+            <p class="text-lg opacity-75 mt-2">Transform your ideas into professional video content with AI-generated scripts, voiceovers, and visuals</p>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <!-- API Configuration -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-3.586l6.879-6.879A6 6 0 0119 9z"></path>
+                </svg>
+                API Configuration
+            </h2>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">TTS OpenAI API Key</label>
+                    <input type="password" id="ttsApiKey" placeholder="Enter your TTS API key" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">
+                        <a href="https://platform.ttsopenai.com/" target="_blank" class="text-purple-600 hover:underline">Get your TTS API key</a>
+                    </p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">OpenAI API Key</label>
+                    <input type="password" id="openaiApiKey" placeholder="Enter your OpenAI API key"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">
+                        <a href="https://platform.openai.com/api-keys" target="_blank" class="text-purple-600 hover:underline">Get your OpenAI API key</a>
+                    </p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Recraft API Key</label>
+                    <input type="password" id="recraftApiKey" placeholder="Enter your Recraft API key"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">
+                        <a href="https://www.recraft.ai/" target="_blank" class="text-purple-600 hover:underline">Get your Recraft API key</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Testing -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                </svg>
+                Voice Testing
+            </h2>
+            
+            <div class="flex flex-col sm:flex-row gap-4 items-end">
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Voice</label>
+                    <select id="voiceSelect" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        <option value="PE0214">Christian</option>
+                        <option value="OA004">Onyx</option>
+                        <option value="PE0253">Alberto</option>
+                        <option value="PE0096">Jane</option>
+                        <option value="PE0000">Tom</option>
+                    </select>
+                </div>
+                <button id="testVoiceBtn" class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h8m-9-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Test Voice
+                </button>
+            </div>
+            
+            <div id="voiceTestResult" class="mt-4 hidden">
+                <audio id="testAudio" controls class="w-full"></audio>
+            </div>
+        </div>
+
+        <!-- Script Input -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                Video Script
+            </h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Enter your video script or topic</label>
+                    <textarea id="scriptInput" rows="6" placeholder="Enter your video script here, or describe what you want to create..."
+                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"></textarea>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button id="analyzeScriptBtn" class="flex-1 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                        Analyze Script
+                    </button>
+                    
+                    <button id="generateContentBtn" disabled class="flex-1 px-6 py-3 bg-gray-400 text-white rounded-lg cursor-not-allowed flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Generate Content
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div id="progressSection" class="bg-white rounded-xl shadow-lg p-6 mb-8 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                Generation Progress
+            </h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium text-gray-700">Audio Generation</span>
+                        <span id="audioProgress" class="text-sm text-gray-500">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div id="audioProgressBar" class="progress-bar bg-purple-600 h-2 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium text-gray-700">Image Generation</span>
+                        <span id="imageProgress" class="text-sm text-gray-500">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div id="imageProgressBar" class="progress-bar bg-purple-600 h-2 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Segments Display -->
+        <div id="segmentsSection" class="hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                </svg>
+                Generated Content
+            </h2>
+            
+            <div id="segmentsList" class="space-y-6"></div>
+            
+            <div id="downloadSection" class="mt-8 p-6 bg-gray-50 rounded-xl hidden">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Download Assets</h3>
+                <button id="downloadAllBtn" class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Download All Assets
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let segments = [];
+        let generatedAssets = [];
+
+        // DOM elements
+        const ttsApiKeyInput = document.getElementById('ttsApiKey');
+        const openaiApiKeyInput = document.getElementById('openaiApiKey');
+        const recraftApiKeyInput = document.getElementById('recraftApiKey');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const testVoiceBtn = document.getElementById('testVoiceBtn');
+        const voiceTestResult = document.getElementById('voiceTestResult');
+        const testAudio = document.getElementById('testAudio');
+        const scriptInput = document.getElementById('scriptInput');
+        const analyzeScriptBtn = document.getElementById('analyzeScriptBtn');
+        const generateContentBtn = document.getElementById('generateContentBtn');
+        const progressSection = document.getElementById('progressSection');
+        const segmentsSection = document.getElementById('segmentsSection');
+        const segmentsList = document.getElementById('segmentsList');
+        const downloadSection = document.getElementById('downloadSection');
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+
+        // Progress elements
+        const audioProgress = document.getElementById('audioProgress');
+        const audioProgressBar = document.getElementById('audioProgressBar');
+        const imageProgress = document.getElementById('imageProgress');
+        const imageProgressBar = document.getElementById('imageProgressBar');
+
+        // Robust API call function with comprehensive error handling
+        async function callAPI(service, data) {
+            console.log(`🚀 Starting ${service.toUpperCase()} API call`);
+            
+            const apiKeys = {
+                tts: ttsApiKeyInput.value.trim(),
+                openai: openaiApiKeyInput.value.trim(),
+                recraft: recraftApiKeyInput.value.trim()
+            };
+
+            // Validate API key
+            if (!apiKeys[service]) {
+                throw new Error(`${service.toUpperCase()} API key is required`);
+            }
+
+            const requestPayload = {
+                service,
+                apiKey: apiKeys[service],
+                data
+            };
+            
+            console.log(`📤 Request payload:`, {
+                service,
+                hasApiKey: !!apiKeys[service],
+                apiKeyLength: apiKeys[service].length,
+                data
+            });
+
+            // Try multiple endpoints in order
+            const endpoints = [
+                '/.netlify/functions/api-processing/proxy',
+                '/api-processing/proxy',
+                '/.netlify/functions/api-proxy',
+                '/api/proxy'
+            ];
+
+            for (const endpoint of endpoints) {
+                try {
+                    console.log(`🔄 Trying endpoint: ${endpoint}`);
+                    
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(requestPayload)
+                    });
+
+                    console.log(`📥 Response from ${endpoint}:`, {
+                        status: response.status,
+                        statusText: response.statusText,
+                        ok: response.ok,
+                        headers: Object.fromEntries(response.headers.entries())
+                    });
+
+                    const responseText = await response.text();
+                    console.log(`📄 Raw response:`, responseText);
+
+                    if (!response.ok) {
+                        console.warn(`❌ ${endpoint} failed with ${response.status}`);
+                        continue; // Try next endpoint
+                    }
+
+                    // Parse response
+                    let responseData;
+                    try {
+                        responseData = JSON.parse(responseText);
+                    } catch (parseError) {
+                        console.error(`❌ JSON parse error:`, parseError);
+                        continue;
+                    }
+
+                    console.log(`✅ Success from ${endpoint}:`, responseData);
+                    return responseData;
+
+                } catch (fetchError) {
+                    console.error(`❌ Fetch error for ${endpoint}:`, fetchError);
+                    continue; // Try next endpoint
+                }
+            }
+
+            // If all endpoints failed
+            throw new Error(`All API endpoints failed. Check console for details.`);
+        }
+
+
+        // Test voice function
+        async function testVoice() {
+            try {
+                testVoiceBtn.disabled = true;
+                testVoiceBtn.innerHTML = `
+                    <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Testing...
+                `;
+
+                const result = await callAPI('tts', {
+                    text: "Hello! This is a test of the selected voice. How does it sound?",
+                    voice: voiceSelect.value,
+                    response_format: "mp3"
+                });
+
+                if (result.audio_url) {
+                    testAudio.src = result.audio_url;
+                    voiceTestResult.classList.remove('hidden');
+                }
+            } catch (error) {
+                alert('Voice test failed: ' + error.message);
+            } finally {
+                testVoiceBtn.disabled = false;
+                testVoiceBtn.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h8m-9-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Test Voice
+                `;
+            }
+        }
+
+        // Analyze script function
+        async function analyzeScript() {
+            const script = scriptInput.value.trim();
+            if (!script) {
+                alert('Please enter a script first');
+                return;
+            }
+
+            try {
+                analyzeScriptBtn.disabled = true;
+                analyzeScriptBtn.innerHTML = `
+                    <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Analyzing...
+                `;
+
+                const result = await callAPI('openai', {
+                    model: "gpt-4",
+                    messages: [{
+                        role: "system",
+                        content: `You are a video content analyzer. Break down the provided script into logical segments for video production. Each segment should be 10-15 seconds long when spoken.
+
+Return a JSON array where each segment has:
+- text: The narration text for this segment
+- imagePrompt: A detailed visual description for generating an image for this segment
+- duration: Estimated duration in seconds
+
+Example format:
+[
+  {
+    "text": "Welcome to our amazing product showcase",
+    "imagePrompt": "Modern tech product on clean white background with soft lighting",
+    "duration": 12
+  }
+]`
+                    }, {
+                        role: "user",
+                        content: script
+                    }],
+                    temperature: 0.7
+                });
+
+                const content = result.choices[0].message.content;
+                const jsonMatch = content.match(/\[[\s\S]*\]/);
+                
+                if (jsonMatch) {
+                    segments = JSON.parse(jsonMatch[0]);
+                    displaySegments();
+                    generateContentBtn.disabled = false;
+                    generateContentBtn.classList.remove('bg-gray-400', 'cursor-not-allowed');
+                    generateContentBtn.classList.add('bg-purple-600', 'hover:bg-purple-700');
+                } else {
+                    throw new Error('Could not parse script analysis');
+                }
+            } catch (error) {
+                alert('Script analysis failed: ' + error.message);
+            } finally {
+                analyzeScriptBtn.disabled = false;
+                analyzeScriptBtn.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    Analyze Script
+                `;
+            }
+        }
+
+        // Display segments function
+        function displaySegments() {
+            segmentsSection.classList.remove('hidden');
+            segmentsList.innerHTML = '';
+
+            segments.forEach((segment, index) => {
+                const segmentDiv = document.createElement('div');
+                segmentDiv.className = 'segment-card bg-white rounded-lg shadow-md p-6 border border-gray-200';
+                segmentDiv.innerHTML = `
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Segment ${index + 1}</h3>
+                        <span class="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded">${segment.duration}s</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-700 mb-1">Narration:</h4>
+                            <p class="text-gray-600">${segment.text}</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-700 mb-1">Visual Description:</h4>
+                            <p class="text-gray-600 text-sm">${segment.imagePrompt}</p>
+                        </div>
+                    </div>
+                `;
+                segmentsList.appendChild(segmentDiv);
+            });
+        }
+
+        // Generate content function
+        async function generateContent() {
+            if (segments.length === 0) {
+                alert('Please analyze the script first');
+                return;
+            }
+
+            try {
+                generateContentBtn.disabled = true;
+                generateContentBtn.innerHTML = `
+                    <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Generating...
+                `;
+
+                progressSection.classList.remove('hidden');
+                generatedAssets = [];
+
+                // Generate audio for each segment
+                for (let i = 0; i < segments.length; i++) {
+                    const segment = segments[i];
+                    
+                    // Update audio progress
+                    const audioProgressPercent = Math.round(((i + 1) / segments.length) * 100);
+                    audioProgress.textContent = `${audioProgressPercent}%`;
+                    audioProgressBar.style.width = `${audioProgressPercent}%`;
+
+                    try {
+                        const audioResult = await callAPI('tts', {
+                            text: segment.text,
+                            voice: voiceSelect.value,
+                            response_format: "mp3"
+                        });
+
+                        if (audioResult.audio_url) {
+                            generatedAssets.push({
+                                type: 'audio',
+                                segmentIndex: i,
+                                url: audioResult.audio_url,
+                                filename: `segment_${i + 1}_audio.mp3`
+                            });
+                        }
+                    } catch (error) {
+                        console.error(`Audio generation failed for segment ${i + 1}:`, error);
+                    }
+                }
+
+                // Generate images for each segment
+                for (let i = 0; i < segments.length; i++) {
+                    const segment = segments[i];
+                    
+                    // Update image progress
+                    const imageProgressPercent = Math.round(((i + 1) / segments.length) * 100);
+                    imageProgress.textContent = `${imageProgressPercent}%`;
+                    imageProgressBar.style.width = `${imageProgressPercent}%`;
+
+                    try {
+                        const imageResult = await callAPI('recraft', {
+                            prompt: segment.imagePrompt,
+                            style: "realistic_image",
+                            size: "1024x1024"
+                        });
+
+                        if (imageResult.data && imageResult.data[0] && imageResult.data[0].url) {
+                            generatedAssets.push({
+                                type: 'image',
+                                segmentIndex: i,
+                                url: imageResult.data[0].url,
+                                filename: `segment_${i + 1}_image.png`
+                            });
+                        }
+                    } catch (error) {
+                        console.error(`Image generation failed for segment ${i + 1}:`, error);
+                    }
+                }
+
+                updateSegmentsWithAssets();
+                downloadSection.classList.remove('hidden');
+
+            } catch (error) {
+                alert('Content generation failed: ' + error.message);
+            } finally {
+                generateContentBtn.disabled = false;
+                generateContentBtn.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    Generate Content
+                `;
+            }
+        }
+
+        // Update segments with generated assets
+        function updateSegmentsWithAssets() {
+            segmentsList.innerHTML = '';
+
+            segments.forEach((segment, index) => {
+                const segmentAudio = generatedAssets.find(asset => asset.type === 'audio' && asset.segmentIndex === index);
+                const segmentImage = generatedAssets.find(asset => asset.type === 'image' && asset.segmentIndex === index);
+
+                const segmentDiv = document.createElement('div');
+                segmentDiv.className = 'segment-card bg-white rounded-lg shadow-md p-6 border border-gray-200';
+                segmentDiv.innerHTML = `
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Segment ${index + 1}</h3>
+                        <span class="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded">${segment.duration}s</span>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-3">
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-700 mb-1">Narration:</h4>
+                                <p class="text-gray-600 mb-2">${segment.text}</p>
+                                ${segmentAudio ? `<audio controls class="w-full"><source src="${segmentAudio.url}" type="audio/mpeg"></audio>` : '<p class="text-red-500 text-sm">Audio generation failed</p>'}
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-700 mb-1">Visual:</h4>
+                                <p class="text-gray-600 text-sm mb-2">${segment.imagePrompt}</p>
+                                ${segmentImage ? `<img src="${segmentImage.url}" alt="Generated visual" class="w-full h-48 object-cover rounded-lg">` : '<div class="w-full h-48 bg-gray-200 rounded-lg flex items-center justify-center"><p class="text-red-500 text-sm">Image generation failed</p></div>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                segmentsList.appendChild(segmentDiv);
+            });
+        }
+
+        // Download all assets function
+        async function downloadAllAssets() {
+            if (generatedAssets.length === 0) {
+                alert('No assets to download');
+                return;
+            }
+
+            try {
+                downloadAllBtn.disabled = true;
+                downloadAllBtn.innerHTML = `
+                    <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Preparing Download...
+                `;
+
+                const zip = new JSZip();
+
+                // Add script file
+                zip.file('script.txt', scriptInput.value);
+
+                // Add segments info
+                const segmentsInfo = segments.map((segment, index) => 
+                    `Segment ${index + 1}:\nText: ${segment.text}\nImage Prompt: ${segment.imagePrompt}\nDuration: ${segment.duration}s\n\n`
+                ).join('');
+                zip.file('segments.txt', segmentsInfo);
+
+                // Download and add assets to zip
+                for (const asset of generatedAssets) {
+                    try {
+                        const response = await fetch(asset.url);
+                        const blob = await response.blob();
+                        zip.file(asset.filename, blob);
+                    } catch (error) {
+                        console.error(`Failed to download ${asset.filename}:`, error);
+                    }
+                }
+
+                // Generate and download zip
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                const url = URL.createObjectURL(zipBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'video_assets.zip';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+            } catch (error) {
+                alert('Download failed: ' + error.message);
+            } finally {
+                downloadAllBtn.disabled = false;
+                downloadAllBtn.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Download All Assets
+                `;
+            }
+        }
+
+        // Event listeners
+        testVoiceBtn.addEventListener('click', testVoice);
+        analyzeScriptBtn.addEventListener('click', analyzeScript);
+        generateContentBtn.addEventListener('click', generateContent);
+        downloadAllBtn.addEventListener('click', downloadAllAssets);
+
+        // Enable generate button when script is analyzed
+        scriptInput.addEventListener('input', () => {
+            if (segments.length > 0) {
+                segments = [];
+                generateContentBtn.disabled = true;
+                generateContentBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+                generateContentBtn.classList.remove('bg-purple-600', 'hover:bg-purple-700');
+                segmentsSection.classList.add('hidden');
+                progressSection.classList.add('hidden');
+                downloadSection.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
